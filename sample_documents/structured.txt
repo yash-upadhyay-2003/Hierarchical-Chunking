@@ -1,0 +1,29 @@
+# Deployment Checklist: Telemetry Collector
+
+## Purpose
+
+This checklist guides an operator through a staged release of the telemetry collector. The collector receives sensor events, checks required fields, and forwards accepted records to a regional queue. Rollouts should preserve event order within each device key while allowing independent partitions to progress concurrently.
+
+## Before deployment
+
+Confirm the release tag, configuration checksum, and rollback image. Verify that the schema registry contains the expected event version (v3.2) and that the service account can read the registry. Check that the queue has capacity for a short traffic burst; a 15-minute buffer is the minimum target.
+
+Required checks:
+
+- Confirm health probes return HTTP 200.
+- Verify TLS certificate expiry is more than 30 days away.
+- Compare the deployment manifest with the approved change record.
+- Record the current queue depth and oldest-message age.
+
+## Rollout sequence
+
+1. Deploy one canary instance in the east region.
+2. Send a synthetic event with device ID `S-1048`, value `3.14`, and timestamp `09:30 a.m.`.
+3. Confirm the event appears once in the queue and retains its original timestamp.
+4. Increase traffic in 10% steps, pausing for five minutes after each step.
+
+If error rate rises above 0.5%, stop the rollout. Do not clear queued messages to make the dashboard appear healthy. Capture the request ID, UTC timestamp, and collector version, then page the on-call engineer.
+
+## Completion
+
+The release is complete when all regions report healthy instances and queue delay is below one minute. Dr. Imani signs the operational record; S. Wu verifies the reconciliation count. Questions about schema compatibility go to the data platform team.

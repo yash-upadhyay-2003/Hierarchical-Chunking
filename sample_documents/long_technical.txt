@@ -1,0 +1,203 @@
+# Regional Telemetry Ingestion Service — Operations and Reliability Guide
+
+This technical guide describes the data path, safeguards, operational checks, and recovery procedures for a multi-region telemetry system. It is a synthetic sample document for text chunking validation.
+
+## 1. Gateway admission
+
+Edge gateways authenticate each device before accepting telemetry. The admission layer checks certificate status, tenant routing, event size, and the producer sequence number. Invalid events receive a clear rejection code and are counted separately from transport failures.
+For stage 1, the operator records the change window, region, service version, and decision owner. During normal load, the pipeline should preserve the device key and producer sequence from admission through storage. During an incident, the team compares queue age, retry rate, and reconciliation counters before changing concurrency.
+
+Operational checks:
+- Confirm the gateway admission dashboard is current and its last refresh succeeded.
+- Compare the stage 1 event count with the previous boundary; explain any difference above 0.1%.
+- Keep the rollback action available until the observation window closes.
+
+## 2. Schema validation
+
+The schema registry stores versioned event contracts. Producers may send fields introduced in a newer version, but consumers must preserve unknown fields until compatibility is confirmed. A validation failure records the event key and schema version without writing payload contents to general logs.
+For stage 2, the operator records the change window, region, service version, and decision owner. During normal load, the pipeline should preserve the device key and producer sequence from admission through storage. During an incident, the team compares queue age, retry rate, and reconciliation counters before changing concurrency.
+
+Operational checks:
+- Confirm the schema validation dashboard is current and its last refresh succeeded.
+- Compare the stage 2 event count with the previous boundary; explain any difference above 0.1%.
+- Keep the rollback action available until the observation window closes.
+
+## 3. Queue partitioning
+
+Queue partitions are assigned by a stable device key so records for one device retain order. Partition counts should reflect expected traffic and consumer parallelism. Rebalancing can pause delivery briefly, so the rollout procedure records the assignment map before and after each change.
+For stage 3, the operator records the change window, region, service version, and decision owner. During normal load, the pipeline should preserve the device key and producer sequence from admission through storage. During an incident, the team compares queue age, retry rate, and reconciliation counters before changing concurrency.
+
+Operational checks:
+- Confirm the queue partitioning dashboard is current and its last refresh succeeded.
+- Compare the stage 3 event count with the previous boundary; explain any difference above 0.1%.
+- Keep the rollback action available until the observation window closes.
+
+## 4. Consumer backpressure
+
+Consumers limit concurrent writes when the analytical store slows down. Backpressure should increase queue age gradually and must not cause unbounded memory growth. Operators compare the oldest-message age with the number of active consumers before increasing concurrency.
+For stage 4, the operator records the change window, region, service version, and decision owner. During normal load, the pipeline should preserve the device key and producer sequence from admission through storage. During an incident, the team compares queue age, retry rate, and reconciliation counters before changing concurrency.
+
+Operational checks:
+- Confirm the consumer backpressure dashboard is current and its last refresh succeeded.
+- Compare the stage 4 event count with the previous boundary; explain any difference above 0.1%.
+- Keep the rollback action available until the observation window closes.
+
+## 5. Retry handling
+
+Transient failures use bounded exponential backoff with jitter. Permanent schema or authorization errors are routed to a quarantine stream with a reason code. Retry attempts share a stable event identifier so a recovered consumer can recognize a previously accepted event.
+For stage 5, the operator records the change window, region, service version, and decision owner. During normal load, the pipeline should preserve the device key and producer sequence from admission through storage. During an incident, the team compares queue age, retry rate, and reconciliation counters before changing concurrency.
+
+Operational checks:
+- Confirm the retry handling dashboard is current and its last refresh succeeded.
+- Compare the stage 5 event count with the previous boundary; explain any difference above 0.1%.
+- Keep the rollback action available until the observation window closes.
+
+## 6. Deduplication
+
+A deduplication key combines tenant, device, and producer sequence. The key is retained for the documented replay window. A duplicate is acknowledged without a second analytical write, and the audit counter records the disposition for later reconciliation.
+For stage 6, the operator records the change window, region, service version, and decision owner. During normal load, the pipeline should preserve the device key and producer sequence from admission through storage. During an incident, the team compares queue age, retry rate, and reconciliation counters before changing concurrency.
+
+Operational checks:
+- Confirm the deduplication dashboard is current and its last refresh succeeded.
+- Compare the stage 6 event count with the previous boundary; explain any difference above 0.1%.
+- Keep the rollback action available until the observation window closes.
+
+## 7. Clock quality
+
+Gateways attach UTC timestamps and a local clock-quality flag. A timestamp more than five minutes from the ingestion clock is retained but marked for review. Clock correction must not reorder an already committed device sequence.
+For stage 7, the operator records the change window, region, service version, and decision owner. During normal load, the pipeline should preserve the device key and producer sequence from admission through storage. During an incident, the team compares queue age, retry rate, and reconciliation counters before changing concurrency.
+
+Operational checks:
+- Confirm the clock quality dashboard is current and its last refresh succeeded.
+- Compare the stage 7 event count with the previous boundary; explain any difference above 0.1%.
+- Keep the rollback action available until the observation window closes.
+
+## 8. Regional routing
+
+Routing policy prefers the nearest healthy region while preserving a stable home region for each tenant. Failover records include the previous route, selected route, reason, and decision time. A failback waits until the original region remains healthy through the observation window.
+For stage 8, the operator records the change window, region, service version, and decision owner. During normal load, the pipeline should preserve the device key and producer sequence from admission through storage. During an incident, the team compares queue age, retry rate, and reconciliation counters before changing concurrency.
+
+Operational checks:
+- Confirm the regional routing dashboard is current and its last refresh succeeded.
+- Compare the stage 8 event count with the previous boundary; explain any difference above 0.1%.
+- Keep the rollback action available until the observation window closes.
+
+## 9. Storage writes
+
+The storage adapter batches compatible records and caps each request at the service limit. It reports accepted, rejected, and retriable rows separately. A partial batch response is reconciled by event identifier so successful rows are not sent again unnecessarily.
+For stage 9, the operator records the change window, region, service version, and decision owner. During normal load, the pipeline should preserve the device key and producer sequence from admission through storage. During an incident, the team compares queue age, retry rate, and reconciliation counters before changing concurrency.
+
+Operational checks:
+- Confirm the storage writes dashboard is current and its last refresh succeeded.
+- Compare the stage 9 event count with the previous boundary; explain any difference above 0.1%.
+- Keep the rollback action available until the observation window closes.
+
+## 10. Security controls
+
+Service credentials use short-lived tokens and least-privilege scopes. Secret rotation is tested in a staging environment before production. Access logs retain actor, scope, and request outcome; payload values and personal identifiers are excluded.
+For stage 10, the operator records the change window, region, service version, and decision owner. During normal load, the pipeline should preserve the device key and producer sequence from admission through storage. During an incident, the team compares queue age, retry rate, and reconciliation counters before changing concurrency.
+
+Operational checks:
+- Confirm the security controls dashboard is current and its last refresh succeeded.
+- Compare the stage 10 event count with the previous boundary; explain any difference above 0.1%.
+- Keep the rollback action available until the observation window closes.
+
+## 11. Metrics and alerts
+
+Dashboards show accepted events per second, validation failures, consumer lag, write latency, and quarantine volume. Alerts use sustained thresholds and include a runbook link. The on-call engineer checks recent deployment changes before restarting healthy consumers.
+For stage 11, the operator records the change window, region, service version, and decision owner. During normal load, the pipeline should preserve the device key and producer sequence from admission through storage. During an incident, the team compares queue age, retry rate, and reconciliation counters before changing concurrency.
+
+Operational checks:
+- Confirm the metrics and alerts dashboard is current and its last refresh succeeded.
+- Compare the stage 11 event count with the previous boundary; explain any difference above 0.1%.
+- Keep the rollback action available until the observation window closes.
+
+## 12. Recovery procedure
+
+A recovery drill pauses one consumer group, preserves queued records, and restores capacity gradually. The drill records the initial backlog, peak age, drain rate, and final reconciliation result. Operators stop if the storage service approaches its write or latency ceiling.
+For stage 12, the operator records the change window, region, service version, and decision owner. During normal load, the pipeline should preserve the device key and producer sequence from admission through storage. During an incident, the team compares queue age, retry rate, and reconciliation counters before changing concurrency.
+
+Operational checks:
+- Confirm the recovery procedure dashboard is current and its last refresh succeeded.
+- Compare the stage 12 event count with the previous boundary; explain any difference above 0.1%.
+- Keep the rollback action available until the observation window closes.
+
+## 13. Reconciliation
+
+Gateway, queue, consumer, and storage counters are compared by time window and tenant. Small differences caused by late arrivals are tracked until the watermark closes. Any unexplained gap is investigated using event IDs, not by replaying an entire tenant stream.
+For stage 13, the operator records the change window, region, service version, and decision owner. During normal load, the pipeline should preserve the device key and producer sequence from admission through storage. During an incident, the team compares queue age, retry rate, and reconciliation counters before changing concurrency.
+
+Operational checks:
+- Confirm the reconciliation dashboard is current and its last refresh succeeded.
+- Compare the stage 13 event count with the previous boundary; explain any difference above 0.1%.
+- Keep the rollback action available until the observation window closes.
+
+## 14. Configuration rollout
+
+Configuration changes are validated against the active schema and checked for unknown keys. Canary instances report the effective configuration hash. A mismatch blocks promotion, even if health probes pass, because inconsistent routing can split a device stream.
+For stage 14, the operator records the change window, region, service version, and decision owner. During normal load, the pipeline should preserve the device key and producer sequence from admission through storage. During an incident, the team compares queue age, retry rate, and reconciliation counters before changing concurrency.
+
+Operational checks:
+- Confirm the configuration rollout dashboard is current and its last refresh succeeded.
+- Compare the stage 14 event count with the previous boundary; explain any difference above 0.1%.
+- Keep the rollback action available until the observation window closes.
+
+## 15. Capacity planning
+
+Capacity estimates use measured peak traffic plus burst headroom. Queue retention must cover the longest supported regional outage. Teams review the estimate after major device onboarding, and they document assumptions about compression, retry amplification, and consumer throughput.
+For stage 15, the operator records the change window, region, service version, and decision owner. During normal load, the pipeline should preserve the device key and producer sequence from admission through storage. During an incident, the team compares queue age, retry rate, and reconciliation counters before changing concurrency.
+
+Operational checks:
+- Confirm the capacity planning dashboard is current and its last refresh succeeded.
+- Compare the stage 15 event count with the previous boundary; explain any difference above 0.1%.
+- Keep the rollback action available until the observation window closes.
+
+## 16. Operational handoff
+
+The handoff note lists the release version, open incidents, queue age, pending schema changes, and responsible engineer. Dr. Rao reviews the note at 09:00 UTC. The receiving team acknowledges ownership before the deploying team closes the change.
+For stage 16, the operator records the change window, region, service version, and decision owner. During normal load, the pipeline should preserve the device key and producer sequence from admission through storage. During an incident, the team compares queue age, retry rate, and reconciliation counters before changing concurrency.
+
+Operational checks:
+- Confirm the operational handoff dashboard is current and its last refresh succeeded.
+- Compare the stage 16 event count with the previous boundary; explain any difference above 0.1%.
+- Keep the rollback action available until the observation window closes.
+
+## 17. Incident communication
+
+Incident updates distinguish confirmed facts from working hypotheses. Every update includes the affected region, start time, customer impact, mitigation, and next review time. Avoid reporting a recovery until delayed events have drained and reconciliation is complete.
+For stage 17, the operator records the change window, region, service version, and decision owner. During normal load, the pipeline should preserve the device key and producer sequence from admission through storage. During an incident, the team compares queue age, retry rate, and reconciliation counters before changing concurrency.
+
+Operational checks:
+- Confirm the incident communication dashboard is current and its last refresh succeeded.
+- Compare the stage 17 event count with the previous boundary; explain any difference above 0.1%.
+- Keep the rollback action available until the observation window closes.
+
+## 18. Change rollback
+
+Rollback restores the last known configuration and image but does not delete messages. The operator checks that old and new consumers agree on event schema and partition keys. After rollback, a short validation sample confirms ordering and duplicate handling.
+For stage 18, the operator records the change window, region, service version, and decision owner. During normal load, the pipeline should preserve the device key and producer sequence from admission through storage. During an incident, the team compares queue age, retry rate, and reconciliation counters before changing concurrency.
+
+Operational checks:
+- Confirm the change rollback dashboard is current and its last refresh succeeded.
+- Compare the stage 18 event count with the previous boundary; explain any difference above 0.1%.
+- Keep the rollback action available until the observation window closes.
+
+## 19. Data retention
+
+Retention follows the service policy for accepted, quarantined, and diagnostic records. Diagnostic logs use limited retention and exclude raw payloads. Legal holds are handled through the approved storage control rather than by extending general queue retention.
+For stage 19, the operator records the change window, region, service version, and decision owner. During normal load, the pipeline should preserve the device key and producer sequence from admission through storage. During an incident, the team compares queue age, retry rate, and reconciliation counters before changing concurrency.
+
+Operational checks:
+- Confirm the data retention dashboard is current and its last refresh succeeded.
+- Compare the stage 19 event count with the previous boundary; explain any difference above 0.1%.
+- Keep the rollback action available until the observation window closes.
+
+## 20. Release acceptance
+
+Acceptance requires healthy regional probes, stable error rate, bounded queue age, and matching reconciliation counts. The reviewer checks a normal event, a deliberately invalid event, and a repeated event ID. Results and timestamps are attached to the deployment record.
+For stage 20, the operator records the change window, region, service version, and decision owner. During normal load, the pipeline should preserve the device key and producer sequence from admission through storage. During an incident, the team compares queue age, retry rate, and reconciliation counters before changing concurrency.
+
+Operational checks:
+- Confirm the release acceptance dashboard is current and its last refresh succeeded.
+- Compare the stage 20 event count with the previous boundary; explain any difference above 0.1%.
+- Keep the rollback action available until the observation window closes.

@@ -1,0 +1,3 @@
+# Field Service Note
+
+At 09:15, Dr. Rao inspected the north pump after an alert reported elevated vibration. The reading was 3.14 mm/s, below the 4.0 mm/s warning threshold. The technician tightened one loose panel fastener, repeated the measurement, and recorded 2.8 mm/s. Operations may continue; recheck the unit during the next scheduled round.

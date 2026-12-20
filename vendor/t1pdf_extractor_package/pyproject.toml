@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "t1pdf-extractor"
+version = "1.0.0"
+description = "Self-contained deterministic PDF extraction package (text, structure, reading order, bordered/borderless/rotated/vector tables, and cross-page merging) extracted from T1PDF_Extractor."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pdfplumber>=0.11.0",
+    "pydantic>=2.0.0",
+]
+
+[project.optional-dependencies]
+vector = [
+    "pymupdf>=1.24.0",
+]
+dev = [
+    "pytest>=8.0.0",
+]
+all = [
+    "pymupdf>=1.24.0",
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+t1pdf-extract = "t1pdf_extractor.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["t1pdf_extractor*"]

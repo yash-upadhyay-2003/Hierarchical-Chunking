@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "standalone-hierarchical-chunking"
+version = "0.1.0"
+description = "Standalone extraction of LlamaIndex hierarchical chunking"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = ["pydantic>=2.8.0", "nltk>=3.9.3", "tiktoken>=0.7.0", "pdfplumber>=0.11.0"]
+
+[project.optional-dependencies]
+pdf-vector = ["pymupdf>=1.24.0"]
+
+[tool.setuptools.packages.find]
+include = ["hierarchical_chunking*", "t1pdf_extractor*"]

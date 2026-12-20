@@ -1,0 +1,6 @@
+pdfplumber>=0.11.0
+pydantic>=2.0.0
+# Recommended for vector-outlined table reconstruction:
+pymupdf>=1.24.0
+# Testing:
+pytest>=8.0.0

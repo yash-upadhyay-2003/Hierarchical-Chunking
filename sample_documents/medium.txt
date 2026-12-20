@@ -1,0 +1,19 @@
+# Service Reliability Review
+
+## Scope
+
+This review summarizes the last operating period for the regional telemetry service. The service accepts measurements from field gateways, validates each event against a versioned schema, and places accepted records on partitioned queues. Consumers enrich events with location and maintenance metadata before writing them to the analytical store. The review focuses on availability, delayed delivery, and recovery behavior.
+
+## Observations
+
+Normal traffic remained stable through most of the period. At 10:30 a.m., a network route between two regions became congested. Gateways continued to buffer events locally, and queue depth increased gradually rather than dropping records. The oldest message reached 4.6 minutes of delay. After the route recovered, consumers reduced the backlog without exceeding the storage service's write limit.
+
+## Actions
+
+The team recommends these follow-ups:
+
+- Alert when the oldest queued event exceeds two minutes.
+- Keep gateway buffers sized for at least fifteen minutes of expected traffic.
+- Review retry limits with the storage team before the next deployment.
+
+Dr. Chen owns the alert change; M. Patel will verify the buffer calculation. The review did not find evidence of missing events. Counts at the gateway and consumer boundaries differed by 0.02%, which is within the current reconciliation tolerance.

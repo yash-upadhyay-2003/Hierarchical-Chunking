@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+*.py[cod]
+build/
+dist/
+*.egg-info/
+
+# Local PDFs and generated inspection artifacts
+/Inputs/*.pdf
+/output/
+/notebooks/.ipynb_checkpoints/
